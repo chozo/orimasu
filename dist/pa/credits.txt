@@ -1,0 +1,7 @@
+車内放送の声: HTS Voice “Mei” — MMDAgent Project Team,
+Nagoya Institute of Technology, Department of Computer Science.
+https://www.mmdagent.jp/
+Voice license: Creative Commons Attribution 3.0
+https://creativecommons.org/licenses/by/3.0/
+Five original game announcements synthesized with pyopenjtalk-plus,
+then edited with a synthesized chime and a light PA equalizer.
