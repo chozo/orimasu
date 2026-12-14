@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#132432">
+<title>すみません、降ります！</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='13' fill='%23ffcd39'/%3E%3Crect x='9' y='7' width='30' height='30' rx='7' fill='%23162736'/%3E%3Cpath d='M13 14h22v11H13z' fill='white'/%3E%3Cpath d='M14 32h6m8 0h6' stroke='%23ffce3e' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<audio id="announcement" hidden preload="auto" playsinline></audio>
+<main id="game" data-state="ready" data-stage="1" data-x="" data-z="">
+  <canvas id="board" aria-label="3Dの満員電車。黄色い帽子の人を動かしてホームまで降りよう。"></canvas>
+  <div class="shade"></div>
+  <div id="pressure"></div>
+  <div id="door"><svg viewBox="0 0 20 20"><path d="M3 10 10 3l7 7 M10 3v14"/></svg>ホーム</div>
+  <div id="hero"><span>あなた</span><svg viewBox="0 0 32 22"><path d="M2 3h28L16 19z"/></svg></div>
+  <div id="effects"></div>
+  <button id="sound" class="util" aria-label="音を消す" aria-pressed="true"><svg viewBox="0 0 32 32"><path d="M4 12h5l7-6v20l-7-6H4z" fill="currentColor"/><path id="mute" d="m20 13 7 7m0-7-7 7" class="line"/><path id="unmute" d="M21 11q4 5 0 10M25 7q8 9 0 18" class="line"/></svg></button>
+  <div id="ready">
+    <a id="voice-credit" href="./pa/credits.txt" target="_blank" rel="noopener">音声提供</a>
+    <section class="logo"><div class="line-id">全5駅　新宿発・両国行き</div>
+      <h1>すみません、<b>降ります！</b></h1>
+    </section>
+    <section id="brief">
+      <h2>人波を押し分けて、ホームへ！</h2>
+      <p class="touch">ドラッグで移動。大きく引くと押し進む。<br>指を戻して体力を回復しよう。</p>
+      <p class="keys">方向キーで移動、<kbd>Space</kbd> で押す。離すと体力回復。</p>
+      <button class="primary" id="start">新宿からスタート</button>
+    </section>
+  </div>
+  <div id="live" hidden>
+    <section id="hud">
+      <div id="destination"><small id="stageNo">STAGE 1 / 5</small><b id="station">新宿</b></div>
+      <div id="clock"><span>閉まるまで</span><b id="seconds">21.0</b><i>秒</i></div>
+      <button id="pause" class="util" aria-label="一時停止"><svg viewBox="0 0 28 28"><path d="M10 6v16m8-16v16" stroke="currentColor" stroke-width="4"/></svg></button>
+    </section>
+    <div id="alert" role="status"></div>
+    <div id="control">
+      <div id="stick" role="group" aria-label="移動スティック">
+        <div class="cross"></div><div id="knob"></div>
+      </div>
+      <button id="push" aria-label="長押しで人を押し分ける"><span>押す<small>長押し</small></span></button>
+    </div>
+    <div id="energy">
+      <div id="effort"><b>体力</b><i id="meter"></i></div>
+      <span id="hint"></span>
+    </div>
+  </div>
+  <section id="cover" hidden>
+    <div class="ticket">
+      <div class="ticket-header"><span id="ticketStation">新宿駅</span><span id="record">STAGE 1 / 5</span></div>
+      <h2 id="result"></h2>
+      <div id="stat"></div>
+      <ol id="journey" aria-label="降車記録"></ol>
+      <p id="tip"></p>
+      <button id="next" class="primary" hidden>次の駅へ</button>
+      <button id="resume" class="primary" hidden>続ける</button>
+      <button id="retry" class="primary" hidden>もう一度</button>
+      <button id="title">タイトルに戻る</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="./main.mjs"></script>
+</body>
+</html>
