@@ -1,5 +1,6 @@
 // OGP 画像（public/ogp.png, 1200×630）を作り、favicon とあわせて dist/ へコピーする。
-// 背景は tools/ogp/scene.html が、ゲームと同じ sim・scene・render で描く両国駅の場面。
+// 背景は tools/ogp/scene.html が、ゲームと同じ sim・scene・render で描く浅草橋駅の場面。
+// 両国の力士は最終駅で驚いてもらうネタなので、OGP には出さない（文字でも絵でも）。
 // 初期配置と操作を固定しているので、毎回同じ絵になる。実行: npm run ogp
 import {chromium} from 'playwright-core';
 import {createServer} from 'node:http';
@@ -21,7 +22,7 @@ const W=1200,H=630;
 const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 try{
   const page=await browser.newPage({viewport:{width:W,height:H}});
-  await page.goto(base+'/tools/ogp/scene.html?stage=5&seed=1&seconds=3.2');
+  await page.goto(base+'/tools/ogp/scene.html?'+(process.env.OGP_SCENE||'stage=4&seed=1&seconds=3.2'));
   const shot=await page.waitForFunction(()=>window.__shot).then(h=>h.jsonValue());
   const scene=await page.screenshot();
   const icon=readFileSync('public/favicon.svg','base64');
@@ -59,12 +60,9 @@ footer img{width:44px;height:44px;border-radius:10px;box-shadow:0 0 0 3px #fffaf
  filter:drop-shadow(0 3px 1px #1b2932b3)}
 .hero span{background:var(--yellow);border:3px solid var(--ink);color:var(--ink);font-weight:900;font-size:26px;line-height:1;padding:7px 13px 8px;border-radius:14px}
 .hero svg{width:34px;fill:var(--yellow);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
-.sumo{position:absolute;right:28px;top:24px;transform:rotate(4deg);background:#af3129;border:3px solid var(--ink);box-shadow:0 4px var(--ink);
- color:#fffaf0;font-weight:900;font-size:28px;padding:8px 16px;border-radius:12px}
 </style>
 <img class="scene" src="data:image/png;base64,${scene}"><div class="panel"></div>
 <div class="hero"><span>あなた</span><svg viewBox="0 0 32 22"><path d="M2 3h28L16 19z"/></svg></div>
-<div class="sumo">両国では力士が乗ってくる！</div>
 <section class="logo"><div class="line-id">全5駅　新宿発・両国行き</div><h1>すみません、<b>降ります！</b></h1></section>
 <p class="how">満員電車の奥から<br><em>人波を押し分けて</em>ホームへ！</p>
 <footer><img src="data:image/svg+xml;base64,${icon}">game.chozo.net/orimasu/</footer>`}

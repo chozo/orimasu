@@ -8,7 +8,7 @@ import {createSim,advance} from '../../dist/sim.mjs';
 import {attachRenderer} from '../../dist/render.mjs';
 import {drawScene} from '../../dist/scene.mjs';
 const q=new URLSearchParams(location.search);
-const stage=+q.get('stage')||5,seed=+q.get('seed')||1,seconds=+q.get('seconds')||3;
+const stage=+q.get('stage')||4,seed=+q.get('seed')||1,seconds=+q.get('seconds')||3;
 const sim=createSim(seed,stage);
 // 決まった操作で進める。ドアへ向かい、1秒押して少し休む。
 for(let i=0;i<Math.round((seconds+.9)*60);i++){
