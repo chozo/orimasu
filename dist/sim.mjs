@@ -233,7 +233,14 @@ function input(s,u){
   p.inv=1.82-1.53*s.push;
   // Keeping the shoulders braced after exhaustion only impedes movement;
   // release to return to an ordinary walk and recover.
-  const speed=(.64+s.push*.46)*(s.cooldown>0?.45:asks&&s.stamina===0?.32:1);
+  // Open floor: an ordinary 1.2 m/s walk. Bodies close around the player
+  // (pressure) bring it down to the 0.64 m/s shuffle, and only there does
+  // pushing add speed. Exhaustion stays slow (about 0.19 m/s while the push
+  // is still held), so holding the push still fails.
+  const tired=s.cooldown>0||asks&&s.stamina===0;
+  const crowded=Math.min(1,s.pressure*6);
+  const speed=tired?(.64+s.push*.46)*(s.cooldown>0?.45:.3)
+    :1.2-(1.2-.64)*crowded+s.push*.46*crowded;
   p.fx=x*speed;p.fz=z*speed;
   if(mag>.06)p.angle+=Math.atan2(Math.sin(Math.atan2(x,z)-p.angle),Math.cos(Math.atan2(x,z)-p.angle))*.32;
   // Shoulders transfer impulse only in the direction of travel and nearby,
