@@ -56,8 +56,25 @@ Mac のブラウザでアドレス欄に `127.0.0.1:8080` と入力し、「新�
 |人物・浴衣・車両・ホームの形状とカメラ|[scene.mjs](dist/scene.mjs)|
 |透視投影、奥行き判定、描画|[render.mjs](dist/render.mjs)|
 |到着放送の準備・再生・停止と読み上げ|[pa.mjs](dist/pa.mjs)|
+|favicon・OGP画像（原本）|[public/favicon.svg](public/favicon.svg)・[public/ogp.png](public/ogp.png)|
+|OGP画像の生成|[tools/ogp/make-ogp.mjs](tools/ogp/make-ogp.mjs)・[tools/ogp/scene.html](tools/ogp/scene.html)|
 
 設計の詳細は [DESIGN.md](DESIGN.md) と [SIMULATION.md](SIMULATION.md) を参照。物理は床面上の連続座標で、右が +X、ホーム方向が −Z。`createSim(seed, stage)` で初期配置を作り、`advance(sim, {x, z, push}, dtSeconds)` で進める。内部計算は1/60秒刻み。表示は3Dで、WebGL が利用できない場合は同じ三角形を CPU で描画して Canvas に転送する。
+
+## favicon と OGP 画像
+
+`public/` が原本で、配信用に `dist/favicon.svg`・`dist/ogp.png` へ同じファイルをコピーしている（このゲームにはビルドが無いため）。公開時は `https://game.chozo.net/orimasu/favicon.svg` と `.../ogp.png` で取れる想定で、`dist/index.html` の OGP メタタグもこの URL を指す。
+
+- `public/favicon.svg`：開いたドアの間に立つ黄色い帽子の人と、ホームの黄色い線。16px でも帽子と線が見分けられることを確認済み。
+- `public/ogp.png`（1200×630）：両国駅の場面を背景に、タイトル・遊び方・公開 URL・「あなた」の目印を重ねたもの。
+
+favicon を直したときや OGP を作り直すときは、リポジトリのルートで次を実行する（初回だけ `npm install`。インストール済みの Google Chrome を使う）。`public/ogp.png` を作り直し、favicon とあわせて `dist/` にコピーする。
+
+```sh
+npm run ogp
+```
+
+背景はゲームのコードを変えずに、`tools/ogp/scene.html` が `dist/` の `sim.mjs`・`scene.mjs`・`render.mjs` を読み込み、両国（stage 5, seed 1）を決まった操作で3.2秒進めて描く。初期配置と操作が固定なので、ゲーム側の描画や配置を変えない限り毎回同じ絵になる。`public/` の画像を手で差し替えた場合も、`dist/` に同じファイルを置く。
 
 ## テストと次の確認
 
@@ -66,6 +83,8 @@ Node.js 24 で、リポジトリのルートから実行する。サーバーは
 ```sh
 node --test sim-test.mjs integration-test.mjs pa-test.mjs
 ```
+
+`npm test` でも同じテストを実行できる。
 
 - `sim-test.mjs`：接触、体力、時間切れ、駅ごとの混雑、両国での滞留と突破可能性。
 - `integration-test.mjs`：仮想 DOM と実際の CPU 描画で、操作、全駅クリア、再挑戦、記録、二周目を確認。

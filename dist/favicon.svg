@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+ <title>開いたドアから降りる黄色い帽子の人</title>
+ <clipPath id="c"><rect width="64" height="64" rx="15"/></clipPath>
+ <g clip-path="url(#c)">
+ <rect width="64" height="64" fill="#182535"/>
+ <rect x="4" y="8" width="13" height="44" rx="3" fill="#9aafbc"/>
+ <rect x="47" y="8" width="13" height="44" rx="3" fill="#9aafbc"/>
+ <rect x="7" y="13" width="7" height="14" rx="2" fill="#40697b"/>
+ <rect x="50" y="13" width="7" height="14" rx="2" fill="#40697b"/>
+ <path d="M18 54q14-30 28 0z" fill="#ec4a34"/>
+ <circle cx="32" cy="27" r="8" fill="#ffc399"/>
+ <path d="M21 25q1-12 11-12t11 12z" fill="#ffbe12"/>
+ <rect x="19" y="23" width="26" height="4.5" rx="2.2" fill="#ffbe12"/>
+ <rect x="0" y="54" width="64" height="10" fill="#ffcb38"/>
+ </g>
+</svg>
