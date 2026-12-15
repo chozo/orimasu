@@ -2,6 +2,8 @@
 
 満員電車の奥から、乗り込んでくる人の波に逆らってホームに降りる、全5駅の3Dアクションゲーム。黄色い帽子の人がプレイヤー。押す方向と、体力を回復するために力を抜くタイミングが攻略の鍵になる。
 
+公開URL：https://game.chozo.net/orimasu/
+
 ## Macで起動する
 
 **`dist/` が編集対象のソース兼配信ディレクトリ。** ビルド生成物ではないので、削除や一括再生成をしない。HTML・CSS・JavaScript（ES Modules）と音声ファイルで完結し、パッケージのインストールやビルドは不要。
@@ -61,12 +63,22 @@ Mac のブラウザでアドレス欄に `127.0.0.1:8080` と入力し、「新�
 
 設計の詳細は [DESIGN.md](DESIGN.md) と [SIMULATION.md](SIMULATION.md) を参照。物理は床面上の連続座標で、右が +X、ホーム方向が −Z。`createSim(seed, stage)` で初期配置を作り、`advance(sim, {x, z, push}, dtSeconds)` で進める。内部計算は1/60秒刻み。表示は3Dで、WebGL が利用できない場合は同じ三角形を CPU で描画して Canvas に転送する。
 
+## 公開（Cloudflare Workers）
+
+Cloudflare Workers の静的アセットとして、`https://game.chozo.net/orimasu/` に公開している（Worker 名 `orimasu`、ゾーン `chozo.net`、workers.dev は使わない）。設定は [wrangler.jsonc](wrangler.jsonc)。リポジトリのルートで次を実行する（初回だけ `npm install`、wrangler のログインが必要）。
+
+```sh
+npm run deploy
+```
+
+`npm run build`（[tools/build-dist.mjs](tools/build-dist.mjs)）が `build/` を空にしてから、`dist/` の中身と `public/` の favicon・OGP 画像を `build/orimasu/` にコピーし、それを `wrangler deploy` で公開する。`dist/` は消さない。`build/` は生成物なので Git に入れない。末尾のスラッシュが無い `/orimasu` は `/orimasu/` に転送される。
+
 ## favicon と OGP 画像
 
 `public/` が原本で、配信用に `dist/favicon.svg`・`dist/ogp.png` へ同じファイルをコピーしている（このゲームにはビルドが無いため）。公開時は `https://game.chozo.net/orimasu/favicon.svg` と `.../ogp.png` で取れる想定で、`dist/index.html` の OGP メタタグもこの URL を指す。
 
 - `public/favicon.svg`：開いたドアの間に立つ黄色い帽子の人と、ホームの黄色い線。16px でも帽子と線が見分けられることを確認済み。
-- `public/ogp.png`（1200×630）：両国駅の場面を背景に、タイトル・遊び方・公開 URL・「あなた」の目印を重ねたもの。
+- `public/ogp.png`（1200×630）：浅草橋駅で乗客がドアから乗り込んでくる場面を背景に、タイトル・遊び方・公開 URL・「あなた」の目印を重ねたもの。**両国の力士は最終駅まで進んだ人が驚くネタなので、OGP には文字でも絵でも出さない。**
 
 favicon を直したときや OGP を作り直すときは、リポジトリのルートで次を実行する（初回だけ `npm install`。インストール済みの Google Chrome を使う）。`public/ogp.png` を作り直し、favicon とあわせて `dist/` にコピーする。
 
@@ -74,7 +86,22 @@ favicon を直したときや OGP を作り直すときは、リポジトリの�
 npm run ogp
 ```
 
-背景はゲームのコードを変えずに、`tools/ogp/scene.html` が `dist/` の `sim.mjs`・`scene.mjs`・`render.mjs` を読み込み、両国（stage 5, seed 1）を決まった操作で3.2秒進めて描く。初期配置と操作が固定なので、ゲーム側の描画や配置を変えない限り毎回同じ絵になる。`public/` の画像を手で差し替えた場合も、`dist/` に同じファイルを置く。
+背景はゲームのコードを変えずに、`tools/ogp/scene.html` が `dist/` の `sim.mjs`・`scene.mjs`・`render.mjs` を読み込み、浅草橋（stage 4, seed 1）を決まった操作で3.2秒進めて描く。初期配置と操作が固定なので、ゲーム側の描画や配置を変えない限り毎回同じ絵になる。`public/` の画像を手で差し替えた場合も、`dist/` に同じファイルを置く。
+
+## 告知動画
+
+縦型（1080×1920、30fps、約30秒）の告知動画を、実際のゲーム画面を1コマずつ撮って作る。リポジトリのルートで次を実行する（インストール済みの Google Chrome を使う）。
+
+```sh
+npm run promo
+```
+
+- 出力はアプリのフォルダの隣の `../video/`：`orimasu-promo.mp4`（本編）、`orimasu-promo-cover.jpg`（表紙）、`orimasu-promo-sheet.jpg`（2秒おきの一覧）。途中のファイルは `../video/work/`。動画はリポジトリに入れない。
+- `PROMO_EVERY=15 npm run promo`：15コマおきに撮って構成だけ確かめる（`../video/orimasu-promo-preview.jpg`）。
+- `PROMO_ENCODE_ONLY=1 node tools/promo/record.mjs`：撮り直さずに音だけ書き出し直す（BGM の音量を変えたときなど）。
+- 台本は [tools/promo/scenario.js](tools/promo/scenario.js)。秋葉原のスローで始まり、タイトル、新宿で操作の説明、御茶ノ水で押しっぱなしの失敗と再挑戦、浅草橋のクリア、エンドカードの順。**両国（最終駅）の中身は映さない・書かない。** 浅草橋クリア後の結果画面のヒントは動画の中だけ隠している。
+- 撮影は `dist/main.mjs` の `window.__game`（`manual` / `step` / `state` / `goto` / `stick` / `press` / `drainEvents` / `audio`）を使う。操作は画面のスティックと「押す」ボタンと同じ状態を通り、遊び方は変えない。
+- 音はゲームの効果音・到着放送（`dist/pa/*.mp3`）と、[tools/promo/make-bgm.mjs](tools/promo/make-bgm.mjs) で一から合成した BGM（BPM168、ヘ長調、発車メロディ風の前奏。外部音源なし）。BGM の音量は 0.04（効果音より約14.5 dB 小さい）。全体は -14 LUFS。
 
 ## テストと次の確認
 

@@ -16,6 +16,10 @@ let pressId=null,mode='ready',seed=1,sim=createSim(seed,stage),previous=performa
 const pa=createPA($('announcement')),muteKey='sumimasen-orimasu-muted-v1',effects=new Set();
 let audio,enabled=true,held=false,best=null,w=0,h=0,cue='',lastWave=0,lastPowerAt=-5;
 const bestKey='sumimasen-orimasu-5stages-v1';
+// Hooks for the promo recorder (tools/promo). They never change play.
+const promo={manual:false,capture:false,clock:0,events:[],sfx:[],clips:[]};
+const emit=(type,data={})=>{if(promo.manual)promo.events.push({type,...data})};
+let crossed=false;
 const stations=STAGES.map((spec,i)=>{
   const item=document.createElement('li');
   const station=document.createElement('b'),duration=document.createElement('small');
@@ -51,17 +55,26 @@ function stopAudio(){
   for(const osc of effects)osc.disconnect();
   effects.clear();
 }
+// Plays on any AudioContext at a given time (the promo recorder renders offline).
+function playNotes(ctx,notes,start,duck=1,track){
+  notes.forEach(([freq,duration=.08,delay=0,gain=.04,end=freq])=>{
+    const t=start+delay,osc=ctx.createOscillator(),v=ctx.createGain();
+    osc.frequency.setValueAtTime(freq,t);osc.frequency.exponentialRampToValueAtTime(end,t+duration);
+    gain*=duck;
+    if(track){effects.add(osc);osc.onended=()=>effects.delete(osc)}
+    v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gain,t+.015);v.gain.exponentialRampToValueAtTime(.0001,t+duration);
+    osc.connect(v);v.connect(ctx.destination);osc.start(t);osc.stop(t+duration+.01);
+  });
+}
 function sound(notes){
+  if(promo.capture){promo.sfx.push({name:'notes',args:[notes]});return}
   if(!audio||!enabled)return;
   if(audio.state==='suspended')audio.resume().catch(()=>{});
-  notes.forEach(([freq,duration=.08,delay=0,gain=.04,end=freq])=>{
-    const t=audio.currentTime+delay,osc=audio.createOscillator(),v=audio.createGain();
-    osc.frequency.setValueAtTime(freq,t);osc.frequency.exponentialRampToValueAtTime(end,t+duration);
-    if(pa.active)gain*=.2;
-    effects.add(osc);osc.onended=()=>effects.delete(osc);
-    v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gain,t+.015);v.gain.exponentialRampToValueAtTime(.0001,t+duration);
-    osc.connect(v);v.connect(audio.destination);osc.start(t);osc.stop(t+duration+.01);
-  });
+  playNotes(audio,notes,audio.currentTime,pa.active?.2:1,true);
+}
+function announce(n){
+  if(promo.capture){promo.sfx.push({name:'pa',args:[n]});return}
+  pa.announce(n);
 }
 function updateSoundButton(){
   $('sound').setAttribute('aria-pressed',String(enabled));
@@ -108,7 +121,7 @@ function render(ts){
   place($('door'),clamp(dx*scale,43,w-43),Math.max(h<520?62:75,dy*sy));
   place($('hero'),clamp(x,22,w-22),Math.max(56,y-sz*scale*.075));
   const lastBoost=lastPowerAt;
-  if(sim.push>.55&&sim.pressure>.16&&t-lastPowerAt>.36)lastPowerAt=t;
+  if(sim.push>.55&&sim.pressure>.16&&t-lastPowerAt>.36){lastPowerAt=t;emit('shove')}
   const age=(t-lastPowerAt)/.30;
   $('effects').hidden=!(age>=0&&age<1&&playing()&&!reduced);
   if(!$('effects').hidden){
@@ -145,7 +158,8 @@ function sync(){
   else if(s.time<1.1)text=sim.spec.name+'に到着です';
   else if(s.waveIn>1.1&&s.time>1.7){text='今だ、押し進め！';cls='go'}
   if(text!==cue){cue=text;$('alert').textContent=text;$('alert').className=cls}
-  if(s.wave>.28&&lastWave<=.28)sound([[280,.16],[260,.18,.1]]);
+  if(s.wave>.28&&lastWave<=.28){sound([[280,.16],[260,.18,.1]]);emit('wave',{side:s.waveX>0?'right':'left'})}
+  if(s.player.z<0&&!crossed){crossed=true;emit('door')}
   lastWave=s.wave;
   const hint=s.cooldown>0||s.stamina<=.005?'息切れ！ 離して回復':u.push&&Math.hypot(u.x,u.z)<.08?'移動しながら押そう':s.stamina<.22?'いったん離して回復':s.push>.35?'押し分け中！':coarse.matches?'大きくドラッグで押す':'方向キーで移動・Spaceで押す';
   if($('hint').textContent!==hint)$('hint').textContent=hint;
@@ -185,7 +199,8 @@ function show(){
 function begin(){
   clearInput();sim=createSim(seed,stage);mode=sim.status;previous=performance.now();lastWave=0;
   stopAudio();
-  if(enabled){pa.announce(stage);unlockEffects()}
+  crossed=false;emit('begin',{stage,name:sim.spec.name});
+  if(enabled){announce(stage);unlockEffects()}
   lastPowerAt=-5;cue='';show();
 }
 function progress(){
@@ -201,6 +216,7 @@ function pause(){
 }
 function finish(){
   stopAudio();mode=sim.status;clearInput();
+  emit(mode==='won'&&stage===STAGES.length?'complete':mode,{stage,time:sim.time});
   if(mode==='won'){
     history[stage-1]=sim.time;
     if(stage===STAGES.length){
@@ -230,8 +246,8 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('pagehide',stopAudio);
-window.addEventListener('blur',()=>{if(playing())pause();else clearInput()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing())pause()});
+window.addEventListener('blur',()=>{if(promo.manual)return;if(playing())pause();else clearInput()});
+document.addEventListener('visibilitychange',()=>{if(!promo.manual&&document.hidden&&playing())pause()});
 function drag(e){
   if(e.pointerId!==steer.id)return;
   const x=e.clientX-steer.ox,z=e.clientY-steer.oz;
@@ -260,6 +276,7 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture'])
   push.addEventListener(ev,e=>{if(pressId===e.pointerId)pressId=null});
 game.addEventListener('contextmenu',e=>e.preventDefault());
 function animate(ts){
+  if(promo.manual){requestAnimationFrame(animate);return}
   const dt=Math.min(.24,Math.max(0,(ts-previous)/1000));previous=ts;
   if(playing()&&!document.hidden){
     const was=mode;
@@ -277,3 +294,41 @@ function animate(ts){
   requestAnimationFrame(animate);
 }
 window.addEventListener('resize',resize);resize();show();requestAnimationFrame(animate);
+// Frame-by-frame entry for the promo video recorder. Inputs go through the same
+// steer/press state as the on-screen stick and push button.
+function promoStep(dt){
+  promo.clock+=dt;
+  const ts=promo.clock*1000;
+  if(playing()){
+    const was=mode;
+    advance(sim,command(),dt);
+    if(sim.status==='won'||sim.status==='lost')finish();
+    else{mode=sim.status;if(was!==mode)show();else{sync();render(ts)}}
+  }else render(ts);
+}
+async function decodeClips(){
+  const ctx=new OfflineAudioContext(1,1,44100);
+  promo.clips=await Promise.all(STAGES.map((_,i)=>fetch('./pa/'+(i+1)+'.mp3').then(r=>r.arrayBuffer()).then(b=>ctx.decodeAudioData(b)).catch(()=>null)));
+}
+window.__game={
+  manual(on){promo.manual=!!on;if(on)promo.events=[]},
+  step:promoStep,
+  state(){const s=sim;return {mode,stage,seed,status:s.status,time:s.time,left:s.left,x:s.player.x,z:s.player.z,stamina:s.stamina,cooldown:s.cooldown,wave:s.wave,waveX:s.waveX,waveIn:s.waveIn,push:s.push,pressure:s.pressure}},
+  start:progress,next:progress,retry:progress,home,
+  goto(n){stage=Math.max(1,Math.min(STAGES.length,n|0));history=history.slice(0,stage-1);begin()},
+  stick(x,z){Object.assign(steer,{id:'promo',surface:stick,x:clamp(x,-1,1),z:clamp(z,-1,1),boost:false})},
+  release(){clearSteer();pressId=null},
+  press(on){pressId=on?'promo':null},
+  drainEvents(){const e=promo.events;promo.events=[];return e},
+  audio:{
+    capture(on){promo.capture=!!on;if(on&&!promo.clips.length)decodeClips()},
+    drain(){const q=promo.sfx;promo.sfx=[];return q},
+    render(ctx,name,args,when){
+      if(name==='notes')playNotes(ctx,args[0],when);
+      else if(name==='pa'&&promo.clips[args[0]-1]){
+        const src=ctx.createBufferSource(),v=ctx.createGain();
+        src.buffer=promo.clips[args[0]-1];v.gain.value=.9;src.connect(v);v.connect(ctx.destination);src.start(when);
+      }
+    }
+  }
+};

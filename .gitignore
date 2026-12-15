@@ -4,3 +4,7 @@
 !.env.example
 node_modules/
 .openai/
+.wrangler/
+build/
+.dev.vars*
+tools/promo/bgm.wav

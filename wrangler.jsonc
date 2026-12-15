@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "orimasu",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  // dist/ はソース兼配信フォルダ。npm run build が build/orimasu/ にコピーしてから公開する。
+  "assets": {
+    "directory": "./build",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "routes": [
+    {"pattern": "game.chozo.net/orimasu", "zone_name": "chozo.net"},
+    {"pattern": "game.chozo.net/orimasu/*", "zone_name": "chozo.net"}
+  ]
+}
