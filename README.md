@@ -122,3 +122,11 @@ node --test sim-test.mjs integration-test.mjs pa-test.mjs
 1. 初回開始、消音、再挑戦、途中の一時停止で放送が意図した回数だけ鳴るか。特に両国の読みを耳で確かめる。
 2. 縦画面で両手操作中も主人公と出口が見え、両国で力士が溜まっても操作が重くならないか。
 3. 難易度を変える場合は、駅・初期配置・入力を揃えて比較する。開発者ツールで `#game` の `data-stage`、`data-seed`、`data-renderer` を控えると再現しやすい。
+
+## ライセンス
+
+[MIT License](./LICENSE)（Copyright (c) 2026 chozo）です。改変・再配布・商用利用ができます。利用するときは、著作権表示とライセンス文を残してください。
+
+車内放送の声（`dist/pa/*.mp3`）は HTS Voice “Mei”（MMDAgent Project Team、[CC BY 3.0](dist/pa/voice-license.txt)）で合成しています。再配布するときは[音声クレジット](dist/pa/credits.txt)を残してください。グラフィックはコードで描画し、効果音・告知動画の BGM は一から合成しています。外部の画像・フォント・ライブラリは使っていません。
+
+「すみません、降ります！」「chozo」の名前やロゴを、作者が関わっているように見える形で使わないでください。
