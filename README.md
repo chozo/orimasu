@@ -123,6 +123,8 @@ node --test sim-test.mjs integration-test.mjs pa-test.mjs
 2. 縦画面で両手操作中も主人公と出口が見え、両国で力士が溜まっても操作が重くならないか。
 3. 難易度を変える場合は、駅・初期配置・入力を揃えて比較する。開発者ツールで `#game` の `data-stage`、`data-seed`、`data-renderer` を控えると再現しやすい。
 
+公開版（https://game.chozo.net/orimasu/）は 2026-12-15 にスマホ実機で動作を確認した。
+
 ## ライセンス
 
 [MIT License](./LICENSE)（Copyright (c) 2026 chozo）です。改変・再配布・商用利用ができます。利用するときは、著作権表示とライセンス文を残してください。
